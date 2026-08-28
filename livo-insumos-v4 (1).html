@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIVO — Monitor de Insumos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #F5F5F7;
+  --panel:   #ffffff;
+  --panel2:  #F0F0F5;
+  --line:    #E2E2EC;
+  --text:    #0A0A1A;
+  --muted:   #6B7280;
+  --blue:    #0000E1;
+  --blue-lt: #3333FF;
+  --green:   #DEFF00;
+  --green-t: #16a34a;
+  --red:     #FC4F00;
+  --amber:   #D97706;
+  --flat:    #9CA3AF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Poppins',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  padding:32px 20px 80px;
+  background-image: radial-gradient(circle at 15% 0%,rgba(0,0,225,0.04),transparent 40%);
+}
+.wrap{max-width:1200px;margin:0 auto;}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;
+  margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:20px;
+}
+.brand h1{
+  font-weight:800;font-size:30px;letter-spacing:0.3px;
+  text-transform:uppercase;line-height:1;
+}
+.brand h1 span{color:var(--green);}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:13px;}
+.rules{
+  font-size:12px;color:var(--muted);max-width:340px;line-height:1.6;
+  border-left:2px solid var(--green);padding-left:12px;
+}
+
+/* ── ALERT CARDS ── */
+.alertbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;}
+.alertcard{
+  flex:1;min-width:140px;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+}
+.alertcard .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;}
+.alertcard .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;margin-top:3px;}
+.alertcard.out    {border-color:var(--red);}   .alertcard.out .n   {color:var(--red);}
+.alertcard.critical{border-color:var(--red);}  .alertcard.critical .n{color:var(--red);}
+.alertcard.warning{border-color:var(--amber);} .alertcard.warning .n{color:var(--amber);}
+.alertcard.stable {border-color:var(--green-t);}.alertcard.stable .n{color:var(--green-t);}
+
+/* ── URGENT LIST ── */
+.urgent-list{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:16px 20px;margin-bottom:36px;
+}
+.urgent-list h3{
+  margin:0 0 12px;font-size:11px;font-weight:700;
+  letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);
+}
+.urgent-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 0;font-size:13.5px;
+  border-top:1px dashed var(--line);flex-wrap:wrap;
+}
+.urgent-row:first-of-type{border-top:none;}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px;}
+.tag.out     {background:rgba(252,79,0,0.10);color:var(--red);}
+.tag.critical{background:rgba(252,79,0,0.10);color:var(--red);}
+.tag.warning {background:rgba(217,119,6,0.10);color:var(--amber);}
+.sector-pill{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:1px 8px;border-radius:20px;background:#fff;}
+.none-urgent{color:var(--muted);font-size:13px;}
+
+/* ── SECTOR ── */
+section.sector{margin-bottom:40px;}
+.sector-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;}
+.sector-head h2{
+  font-size:17px;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.8px;display:flex;align-items:center;gap:10px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.dot.varejo   {background:var(--blue-lt);}
+.dot.ecommerce{background:var(--amber);}
+.dot.pedidos  {background:var(--green-t);}
+
+button.addbtn{
+  background:#F9F9FB;border:1px solid var(--line);color:var(--text);
+  font-size:12px;font-family:'Poppins',sans-serif;font-weight:600;
+  padding:7px 14px;border-radius:7px;cursor:pointer;transition:border-color .15s;
+}
+button.addbtn:hover{border-color:var(--blue-lt);}
+
+/* ── TABLE ── */
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  text-align:left;font-size:10.5px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:0.6px;
+  padding:10px 14px;background:#F9F9FB;font-weight:600;
+}
+tbody td{padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+tbody tr:hover{background:#F5F5F7;}
+.item-name{font-weight:600;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.c-muted{color:var(--muted);}
+
+/* ── SPARKLINE ── */
+.spark{display:flex;align-items:flex-end;gap:3px;height:28px;}
+.spark .bar{width:7px;background:rgba(0,0,225,0.2);border-radius:2px 2px 0 0;position:relative;}
+.spark .bar.restock::after{
+  content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:3px solid transparent;border-right:3px solid transparent;
+  border-bottom:4px solid var(--blue-lt);
+}
+
+/* ── GAUGE ── */
+.gauge-wrap{width:130px;}
+.gauge{height:7px;background:#F9F9FB;border-radius:6px;position:relative;overflow:hidden;border:1px solid var(--line);}
+.gauge .fill{height:100%;border-radius:6px 0 0 6px;}
+.gauge .mark{position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,0.2);}
+.gauge-label{font-size:10.5px;margin-top:4px;color:var(--muted);}
+
+/* ── BADGE ── */
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+.badge.out     {background:rgba(252,79,0,0.10);color:var(--red);}
+.badge.critical{background:rgba(252,79,0,0.10);color:var(--red);}
+.badge.warning {background:rgba(217,119,6,0.10);color:var(--amber);}
+.badge.stable  {background:rgba(22,163,74,0.10);color:var(--green-t);}
+.badge.flat    {background:rgba(156,163,175,0.15);color:var(--flat);}
+.badge.ordered {background:rgba(0,0,225,0.08);color:var(--blue);}
+.alertcard.ordered{border-color:var(--blue);} .alertcard.ordered .n{color:var(--blue);}
+.tag.ordered   {background:rgba(0,0,225,0.08);color:var(--blue);}
+
+/* ── ADD FORM (contagem) ── */
+.addform{
+  display:none;margin-top:10px;
+  background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:20px;
+}
+.addform.open{display:block;}
+.addform h4{margin:0 0 14px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;}
+.daterow{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+.daterow label{font-size:12px;color:var(--muted);}
+.addform input[type=text],.addform input[type=number]{
+  background:#F9F9FB;border:1px solid var(--line);color:var(--text);
+  border-radius:6px;padding:7px 10px;font-size:13px;
+  font-family:'JetBrains Mono',monospace;outline:none;transition:border-color .15s;
+}
+.addform input:focus{border-color:var(--blue-lt);}
+.grid-inputs{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  gap:10px;margin-bottom:16px;
+}
+.grid-inputs label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+.grid-inputs input{width:100%;}
+.newitem-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end;}
+.newitem-row>div label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+.formbtns{display:flex;gap:10px;}
+.formbtns button{
+  border:none;border-radius:7px;padding:8px 18px;
+  font-size:13px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;
+}
+.save-btn  {background:var(--blue);color:#fff;}
+.cancel-btn{background:#fff;color:var(--muted);border:1px solid var(--line)!important;}
+
+/* ── PEDIDOS FORM ── */
+.pedido-form-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr auto;
+  gap:10px;align-items:end;margin-bottom:12px;
+}
+.pedido-form-row label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+.pedido-form-row select,.pedido-form-row input{
+  width:100%;background:#F9F9FB;border:1px solid var(--line);color:var(--text);
+  border-radius:6px;padding:8px 10px;font-size:13px;
+  font-family:'Poppins',sans-serif;outline:none;
+}
+.pedido-form-row select:focus,.pedido-form-row input:focus{border-color:var(--blue-lt);}
+.pedido-form-row option{background:#F9F9FB;}
+.btn-registrar{
+  background:var(--blue-lt);color:#fff;border:none;border-radius:7px;
+  padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Poppins',sans-serif;white-space:nowrap;
+}
+.pedido-msg{font-size:12px;margin-top:6px;min-height:16px;}
+.pedido-msg.ok {color:var(--green-t);}
+.pedido-msg.err{color:var(--red);}
+
+/* ── PEDIDOS TABLE ── */
+.btn-recebido{
+  background:rgba(22,163,74,0.10);color:var(--green-t);
+  border:none;border-radius:5px;padding:4px 10px;
+  font-size:11px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;
+}
+.btn-excluir{
+  background:rgba(252,79,0,0.10);color:var(--red);
+  border:none;border-radius:5px;padding:4px 10px;
+  font-size:11px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;
+  margin-left:4px;
+}
+.status-Pendente{color:var(--amber);font-weight:600;font-size:12px;}
+.status-Recebido{color:var(--green-t);font-weight:600;font-size:12px;}
+
+/* ── NAV TABS ── */
+.tab-btn { background:none; border:none; border-bottom:2px solid transparent; color:var(--muted); font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; padding:10px 18px; cursor:pointer; margin-bottom:-1px; transition:color .15s,border-color .15s; }
+.tab-btn.active { color:var(--text); border-bottom-color:var(--blue-lt); }
+.tab-btn:hover:not(.active) { color:var(--text); }
+
+footer{margin-top:32px;color:var(--muted);font-size:11px;text-align:center;line-height:1.8;}
+
+/* ── REQUISIÇÕES ── */
+.req-form-card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:24px; }
+.req-form-card h3 { margin:0 0 6px; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.7px; }
+.req-form-card p  { margin:0 0 20px; font-size:13px; color:var(--muted); line-height:1.6; }
+.req-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.req-group { display:flex; flex-direction:column; gap:5px; }
+.req-group.full { grid-column:1/-1; }
+.req-group label { font-size:12px; color:var(--muted); font-weight:500; }
+.req-group input, .req-group textarea, .req-group select {
+  background:#F9F9FB; border:1px solid var(--line); color:var(--text);
+  border-radius:6px; padding:9px 12px; font-size:13px;
+  font-family:'Poppins',sans-serif; outline:none; transition:border-color .15s;
+  width:100%;
+}
+.req-group input:focus, .req-group textarea:focus { border-color:var(--blue-lt); }
+.req-group textarea { resize:vertical; min-height:90px; }
+.req-msg { font-size:12px; margin-top:10px; min-height:16px; }
+.req-msg.ok  { color:var(--green-t); }
+.req-msg.err { color:var(--red); }
+
+@media(max-width:680px){
+  .pedido-form-row{grid-template-columns:1fr;}
+  .alertcard{min-width:120px;}
+  .req-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <h1>Monitor de <span>Insumos</span></h1>
+      <p>Monitoramento de estoque · Varejo &amp; E-commerce</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+      <div class="rules">
+        Regra: quando a contagem da semana seguinte é maior que a anterior, considera-se reposição e o intervalo é ignorado no cálculo de consumo. Alerta quando restarem menos de 2 semanas de estoque.
+      </div>
+      <button onclick="exportBackup()" style="background:#F9F9FB;border:1px solid var(--line);color:var(--muted);font-size:11px;font-family:'Poppins',sans-serif;padding:5px 12px;border-radius:6px;cursor:pointer;">
+        ↓ Exportar backup
+      </button>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav style="display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:28px;">
+    <button class="tab-btn active" id="nav-estoque"     onclick="switchPage('estoque')">Estoque</button>
+    <button class="tab-btn"        id="nav-pedidos"     onclick="switchPage('pedidos')">Pedidos</button>
+    <button class="tab-btn"        id="nav-requisicoes" onclick="switchPage('requisicoes')">Requisições</button>
+  </nav>
+
+  <!-- SUMMARY CARDS -->
+  <div class="alertbar" id="alertbar"></div>
+
+  <!-- URGENT LIST -->
+  <div class="urgent-list" id="urgentlist"></div>
+
+  <!-- SETOR VAREJO -->
+  <section class="sector" id="sector-varejo"></section>
+
+  <!-- SETOR E-COMMERCE -->
+  <section class="sector" id="sector-ecommerce"></section>
+
+  <!-- PEDIDOS -->
+  <section class="sector" id="sector-pedidos">
+    <div class="sector-head">
+      <h2><span class="dot pedidos"></span>Pedidos de reposição</h2>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:12px;color:var(--muted);">Mostrar:</span>
+        <button id="filtro-todos" class="addbtn" style="border-color:var(--blue-lt);color:var(--text);" onclick="setFiltro('todos')">Todos</button>
+        <button id="filtro-pendentes" class="addbtn" onclick="setFiltro('pendentes')">Só pendentes</button>
+      </div>
+    </div>
+
+    <!-- form de registro -->
+    <div class="table-wrap" style="padding:18px 20px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:14px;">Registrar novo pedido</div>
+      <div class="pedido-form-row">
+        <div>
+          <label>Insumo</label>
+          <select id="sel-insumo"><option value="">Selecione o insumo...</option></select>
+        </div>
+        <div>
+          <label>Quantidade</label>
+          <input type="number" id="inp-qtd" placeholder="Ex: 5000" min="1">
+        </div>
+        <div>
+          <label>Previsão de chegada</label>
+          <input type="date" id="inp-previsao">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="btn-registrar" onclick="addPedido()">+ Registrar</button>
+        </div>
+      </div>
+      <div class="pedido-msg" id="pedido-msg"></div>
+    </div>
+
+    <!-- tabela de pedidos -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data do pedido</th>
+            <th>Insumo</th>
+            <th>Quantidade</th>
+            <th>Previsão chegada</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="pedidos-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- REQUISIÇÕES -->
+  <section class="sector" id="sector-requisicoes" style="display:none">
+    <div class="sector-head">
+      <h2><span class="dot" style="background:var(--green-t)"></span>Requisições</h2>
+    </div>
+
+    <div class="req-form-card">
+      <h3>Nova requisição</h3>
+      <p>Preencha o formulário abaixo. Sua solicitação será enviada por email para a equipe de supply.</p>
+      <div class="req-grid">
+        <div class="req-group">
+          <label>Nome do solicitante *</label>
+          <input type="text" id="req-nome" placeholder="Seu nome completo">
+        </div>
+        <div class="req-group">
+          <label>Setor / equipe *</label>
+          <input type="text" id="req-setor" placeholder="Ex: Expedição, Laboratório...">
+        </div>
+        <div class="req-group full">
+          <label>Solicitação *</label>
+          <input type="text" id="req-solicitacao" placeholder="Descreva o que está solicitando">
+        </div>
+        <div class="req-group full">
+          <label>Justificativa *</label>
+          <textarea id="req-justificativa" placeholder="Por que essa solicitação é necessária?"></textarea>
+        </div>
+      </div>
+      <button class="btn-registrar" onclick="enviarRequisicao()" id="btn-req">Enviar requisição</button>
+      <div class="req-msg" id="req-msg"></div>
+    </div>
+
+    <!-- histórico local -->
+    <div class="sector-head" style="margin-top:8px">
+      <h2 style="font-size:15px;color:var(--muted)">Requisições enviadas</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Solicitante</th>
+            <th>Setor</th>
+            <th>Solicitação</th>
+            <th>Justificativa</th>
+          </tr>
+        </thead>
+        <tbody id="req-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Dados salvos automaticamente neste navegador &nbsp;·&nbsp;
+    use "Adicionar contagem" a cada nova semana para manter os alertas atualizados &nbsp;·&nbsp;
+    LIVO Operações
+  </footer>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   NAVEGAÇÃO POR PÁGINAS
+───────────────────────────────────────────── */
+const PAGES = {
+  estoque:     ['alertbar','urgentlist','sector-varejo','sector-ecommerce'],
+  pedidos:     ['sector-pedidos'],
+  requisicoes: ['sector-requisicoes']
+};
+
+function switchPage(page) {
+  // esconde tudo
+  Object.values(PAGES).flat().forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  // mostra só os da página ativa
+  (PAGES[page] || []).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'block';
+  });
+  // atualiza tabs
+  ['estoque','pedidos','requisicoes'].forEach(p => {
+    document.getElementById('nav-' + p).classList.toggle('active', p === page);
+  });
+  if (page === 'requisicoes') renderReqTable();
+}
+
+/* ─────────────────────────────────────────────
+   REQUISIÇÕES
+───────────────────────────────────────────── */
+async function getRequisicoes() {
+  if (USE_API) {
+    try {
+      const lista = await apiGet({ action: 'getRequisicoes' });
+      if (Array.isArray(lista)) return lista;
+    } catch(e) { console.warn('Falha ao buscar requisições da API'); }
+  }
+  try { return JSON.parse(localStorage.getItem('livo_requisicoes') || '[]'); } catch(e) { return []; }
+}
+
+function saveRequisicoesLocal(list) {
+  localStorage.setItem('livo_requisicoes', JSON.stringify(list));
+}
+
+async function enviarRequisicao() {
+  const nome         = document.getElementById('req-nome').value.trim();
+  const setor        = document.getElementById('req-setor').value.trim();
+  const solicitacao  = document.getElementById('req-solicitacao').value.trim();
+  const justificativa= document.getElementById('req-justificativa').value.trim();
+  const msg          = document.getElementById('req-msg');
+  const btn          = document.getElementById('btn-req');
+
+  if (!nome || !setor || !solicitacao || !justificativa) {
+    msg.className = 'req-msg err';
+    msg.textContent = 'Preencha todos os campos obrigatórios.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const data = new Date().toLocaleDateString('pt-BR');
+  const req  = { nome, setor, solicitacao, justificativa, data };
+
+  // Envia email e salva na planilha via Apps Script
+  if (USE_API) {
+    try {
+      await apiPost({ action: 'enviarRequisicao', data: req });
+    } catch(e) {
+      console.warn('Falha ao enviar requisição via API', e);
+    }
+  }
+
+  // Salva também local como backup
+  try {
+    const lista = JSON.parse(localStorage.getItem('livo_requisicoes') || '[]');
+    lista.unshift(req);
+    localStorage.setItem('livo_requisicoes', JSON.stringify(lista));
+  } catch(e) {}
+
+  ['req-nome','req-setor','req-solicitacao','req-justificativa'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  btn.disabled = false;
+  btn.textContent = 'Enviar requisição';
+  msg.className = 'req-msg ok';
+  msg.textContent = '✓ Requisição enviada com sucesso.';
+  setTimeout(() => { msg.textContent = ''; }, 4000);
+  renderReqTable();
+}
+
+async function renderReqTable() {
+  const tbody = document.getElementById('req-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Carregando...</td></tr>';
+  const lista = await getRequisicoes();
+  tbody.innerHTML = lista.length === 0
+    ? '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">Nenhuma requisição enviada ainda.</td></tr>'
+    : lista.map(r => `<tr>
+        <td class="mono c-muted" style="font-size:12px;white-space:nowrap">${r.data||'—'}</td>
+        <td class="item-name">${r.nome||'—'}</td>
+        <td style="color:var(--muted);font-size:13px">${r.setor||'—'}</td>
+        <td>${r.solicitacao||'—'}</td>
+        <td style="color:var(--muted);font-size:12px">${r.justificativa||'—'}</td>
+      </tr>`).join('');
+}
+
+/* ─────────────────────────────────────────────
+   DADOS INICIAIS
+───────────────────────────────────────────── */
+const SECTORS = {
+  varejo: {
+    label:'Varejo', dotClass:'varejo',
+    dates:['05/06','18/06','25/06','03/07','10/07'],
+    items:{
+      'Estojo hexagonal': [7344,6000,6240,5891,7581],
+      'Estojo padrão':    [3460,2100,2690,2990,1890],
+      'Flanela':          [1000,0,2004,1000,400],
+      'Garantia':         [0,0,3000,3000,2500],
+      'Kraft padrão':     [4600,3400,3100,2600,2300],
+      'Kraft premium':    [3900,4600,4450,4250,3700],
+      'Sacolas Livo':     [2800,300,2800,6700,4700],
+      'Sacolas newlentes':[0,0,0,0,0],
+      'Caixa Ecommerce':  [0,0,0,0,0],
+      'Limpa lentes':     [29,26,26,26,18],
+      'Estojo Esportivo': [null,2160,2093,1970,1480],
+      'Caixa maleta 01':  [0,0,0,0,0],
+      'Caixa maleta 02':  [0,0,0,0,0],
+    }
+  },
+  ecommerce: {
+    label:'E-commerce', dotClass:'ecommerce',
+    dates:['05/06','18/06','25/06','02/07','10/07'],
+    items:{
+      'Caixa 01':             [4550,2900,1750,2950,2100],
+      'Caixa 02':             [450,200,3000,2500,2150],
+      'Caixa 03':             [6400,5500,4450,4100,3750],
+      'Caixa 04':             [7000,6260,6260,5660,6110],
+      'Caixa 05':             [100,92,50,60,60],
+      'Caixa ML':             [0,0,0,0,0],
+      'Pacote pequeno':       [3000,1000,0,3000,1000],
+      'Pacote grande':        [5000,2000,1000,3400,3400],
+      'Etiqueta':             [62,0,150,48,200],
+      'Ribbons':              [672,624,624,624,624],
+      'Bobina amarelinha':    [0,94,54,54,70],
+      'Rolo de preenchimento':[1,3,2,2,1],
+    }
+  }
+};
+
+const STATUS_LABEL = {out:'Esgotado',critical:'Crítico',warning:'Atenção',ordered:'Solicitado',stable:'OK',flat:'Sem tendência'};
+const STATUS_COLOR = {out:'var(--red)',critical:'var(--red)',warning:'var(--amber)',ordered:'var(--blue-lt)',stable:'var(--green-t)',flat:'var(--flat)'};
+const STATUS_RANK  = {out:0,critical:1,warning:2,ordered:3,flat:4,stable:5};
+
+/* ─────────────────────────────────────────────
+   CONFIGURAÇÃO — cole aqui a URL do Apps Script
+   depois de implantar como App da Web
+───────────────────────────────────────────── */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxk7zYAhHygq1JB7AYQ9SlmGzbuJ30JBt7eer9Y0derBsNrlXfCcd2DXo59WW6lljD4dg/exec';
+
+const USE_API = !!(API_URL && API_URL.startsWith('https://'));
+
+/* ─────────────────────────────────────────────
+   ESTADO GLOBAL
+───────────────────────────────────────────── */
+let DATA = {};           // preenchido no init()
+let LOADING = true;
+
+/* ─────────────────────────────────────────────
+   CAMADA DE DADOS — API ou localStorage
+───────────────────────────────────────────── */
+async function apiGet(params) {
+  const qs  = new URLSearchParams(params).toString();
+  const res = await fetch(API_URL + '?' + qs);
+  return res.json();
+}
+
+// Apps Script não aceita POST com JSON de origens externas (CORS).
+// Usamos GET com payload serializado em base64 para todas as operações de escrita.
+async function apiPost(body) {
+  // btoa não suporta UTF-8 diretamente — converte corretamente
+  const json    = JSON.stringify(body);
+  const bytes   = new TextEncoder().encode(json);
+  const binStr  = Array.from(bytes).map(b => String.fromCharCode(b)).join('');
+  const payload = btoa(binStr);
+  const qs      = new URLSearchParams({ action: body.action, payload }).toString();
+  const res     = await fetch(API_URL + '?' + qs);
+  return res.json();
+}
+
+// ── Estoque ──────────────────────────────────
+function formatDateHeader(val) {
+  if (!val) return String(val);
+  if (/^\d{2}\/\d{2}(\/\d{2,4})?$/.test(String(val))) return String(val);
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return String(val);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const aa = String(d.getFullYear()).slice(-2);
+  return `${dd}/${mm}/${aa}`;
+}
+
+async function loadEstoque(key) {
+  if (USE_API) {
+    try {
+      const d = await apiGet({ action: 'getEstoque', setor: key });
+      // Se veio vazio ou erro, usa defaults
+      if (!d || d.error || !d.dates || d.dates.length === 0) throw new Error('vazio');
+      d.dates = d.dates.map(formatDateHeader);
+      return d;
+    } catch(e) {
+      console.warn('API indisponível, usando dados padrão para', key);
+    }
+  }
+  // fallback localStorage
+  try {
+    const raw = localStorage.getItem('livo_v4_' + key);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { dates:[...SECTORS[key].dates], items:JSON.parse(JSON.stringify(SECTORS[key].items)) };
+}
+
+async function saveEstoque(key) {
+  // Antes de salvar, busca o que já está na planilha e faz merge
+  // para nunca sobrescrever histórico existente
+  if (USE_API) {
+    try {
+      const existing = await apiGet({ action: 'getEstoque', setor: key });
+      if (existing && !existing.error && existing.dates && existing.dates.length > 0) {
+        // Garante que itens que já existiam na planilha não são perdidos
+        Object.keys(existing.items).forEach(name => {
+          if (!DATA[key].items[name]) {
+            DATA[key].items[name] = existing.items[name];
+          }
+        });
+        // Se a planilha tem mais semanas que o DATA local, preserva as extras
+        if (existing.dates.length > DATA[key].dates.length) {
+          // Situação anômala — não salva para evitar perda
+          console.warn('Planilha tem mais semanas que o estado local, abortando save');
+          alert('Atenção: a planilha tem mais dados que o portal carregou. Recarregue a página antes de adicionar uma nova contagem.');
+          return;
+        }
+      }
+      await apiPost({ action: 'saveEstoque', setor: key, data: DATA[key] });
+      return;
+    } catch(e) { console.warn('Falha ao salvar na API, salvando local'); }
+  }
+  try { localStorage.setItem('livo_v4_' + key, JSON.stringify(DATA[key])); }
+  catch(e) { console.error(e); }
+}
+
+// Exporta backup dos dados atuais como JSON para download
+function exportBackup() {
+  const backup = {
+    exportado_em: new Date().toLocaleString('pt-BR'),
+    varejo:    DATA.varejo,
+    ecommerce: DATA.ecommerce,
+    pedidos:   PEDIDOS_CACHE
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'livo-insumos-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── Pedidos ──────────────────────────────────
+async function fetchPedidos() {
+  if (USE_API) {
+    try { return await apiGet({ action: 'getPedidos' }); }
+    catch(e) { console.warn('Falha ao buscar pedidos da API'); }
+  }
+  try { return JSON.parse(localStorage.getItem('livo_v4_pedidos') || '[]'); }
+  catch(e) { return []; }
+}
+
+async function persistSavePedido(data) {
+  if (USE_API) {
+    try { return await apiPost({ action: 'savePedido', data }); }
+    catch(e) { console.warn('Falha API, salvando local'); }
+  }
+  const lista = await fetchPedidos();
+  lista.push(data);
+  localStorage.setItem('livo_v4_pedidos', JSON.stringify(lista));
+}
+
+async function persistUpdatePedido(index, data) {
+  if (USE_API) {
+    try { return await apiPost({ action: 'updatePedido', index, data }); }
+    catch(e) { console.warn('Falha API, atualizando local'); }
+  }
+  const lista = await fetchPedidos();
+  lista[index] = data;
+  localStorage.setItem('livo_v4_pedidos', JSON.stringify(lista));
+}
+
+async function persistDeletePedido(index) {
+  if (USE_API) {
+    try { return await apiPost({ action: 'deletePedido', index }); }
+    catch(e) { console.warn('Falha API, deletando local'); }
+  }
+  const lista = await fetchPedidos();
+  lista.splice(index, 1);
+  localStorage.setItem('livo_v4_pedidos', JSON.stringify(lista));
+}
+
+// Cache local de pedidos para não precisar de await em hasPedidoPendente
+let PEDIDOS_CACHE = [];
+async function refreshPedidosCache() {
+  const result = await fetchPedidos();
+  PEDIDOS_CACHE = Array.isArray(result) ? result : [];
+}
+
+/* ─────────────────────────────────────────────
+   CÁLCULOS
+───────────────────────────────────────────── */
+function isAllZero(v) { return v.every(x => x == null || x === 0); }
+
+function computeStats(values) {
+  let cons = [];
+  for (let i = 1; i < values.length; i++) {
+    const p = values[i-1], c = values[i];
+    if (p == null || c == null) continue;
+    if (c >= p) continue; // reposição — ignora
+    cons.push(p - c);
+  }
+  const avg = cons.length ? cons.reduce((a,b)=>a+b,0)/cons.length : 0;
+  let last = null;
+  for (let i = values.length-1; i >= 0; i--) { if (values[i] != null) { last = values[i]; break; } }
+  let weeks = null;
+  if (last === 0) weeks = 0;
+  else if (avg > 0) weeks = last / avg;
+  return { avg, last, weeks };
+}
+
+// Insumos com prazo de reposição longo — alerta começa mais cedo
+const ALERTAS_ESPECIAIS = {
+  'estojo padrão':    12,
+  'estojo hexagonal': 12,
+};
+
+function statusOf(s, name) {
+  if (s.last === 0) return 'out';
+  if (s.weeks == null) return 'flat';
+  const limiteAtencao = ALERTAS_ESPECIAIS[(name||'').toLowerCase()] || 3;
+  const limiteCritico = Math.max(2, limiteAtencao - 4);
+  if (s.weeks < limiteCritico) return 'critical';
+  if (s.weeks < limiteAtencao) return 'warning';
+  return 'stable';
+}
+
+// Retorna true se existe pedido Pendente para esse insumo (usa cache síncrono)
+function hasPedidoPendente(name) {
+  return PEDIDOS_CACHE.some(p => p.insumo.toLowerCase() === name.toLowerCase() && p.status === 'Pendente');
+}
+
+// Status final considerando pedidos em rota
+function resolveStatus(name, s) {
+  const base = statusOf(s, name);
+  if ((base === 'out' || base === 'critical' || base === 'warning') && hasPedidoPendente(name))
+    return 'ordered';
+  return base;
+}
+
+/* ─────────────────────────────────────────────
+   COMPONENTES VISUAIS
+───────────────────────────────────────────── */
+function spark(values) {
+  const max = Math.max(...values.filter(v=>v!=null), 1);
+  return '<div class="spark">' + values.map((v,i) => {
+    const h = v==null ? 2 : Math.max(3, Math.round((v/max)*26));
+    const r = i>0 && values[i-1]!=null && v!=null && v>values[i-1];
+    return `<div class="bar${r?' restock':''}" style="height:${h}px" title="${v??'—'}"></div>`;
+  }).join('') + '</div>';
+}
+
+function gauge(s, status) {
+  const marks = '<div class="mark" style="left:33%"></div><div class="mark" style="left:50%"></div>';
+  if (status==='out')
+    return `<div class="gauge-wrap"><div class="gauge"><div class="fill" style="width:100%;background:var(--red)"></div>${marks}</div><div class="gauge-label">estoque zerado</div></div>`;
+  if (status==='flat')
+    return `<div class="gauge-wrap"><div class="gauge">${marks}</div><div class="gauge-label">sem consumo detectado</div></div>`;
+  const pct = Math.min(100,(s.weeks/6)*100);
+  return `<div class="gauge-wrap"><div class="gauge"><div class="fill" style="width:${pct}%;background:${STATUS_COLOR[status]}"></div>${marks}</div><div class="gauge-label">${s.weeks.toFixed(1)} semanas restantes</div></div>`;
+}
+
+/* ─────────────────────────────────────────────
+   RENDER SETOR
+───────────────────────────────────────────── */
+function renderSector(key) {
+  const data = DATA[key];
+  const def  = SECTORS[key];
+  const el   = document.getElementById('sector-' + key);
+
+  const rows = Object.keys(data.items)
+    .filter(name => !isAllZero(data.items[name]))
+    .map(name => {
+      const s = computeStats(data.items[name]);
+      return { name, values:data.items[name], s, status:resolveStatus(name, s) };
+    })
+    .sort((a,b) => {
+      const r = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+      if (r!==0) return r;
+      return (a.s.weeks??999) - (b.s.weeks??999);
+    });
+
+  const thead = `<tr>
+    <th>Insumo</th>
+    <th>Histórico</th>
+    <th>Valores (${data.dates.join(' · ')})</th>
+    <th>Consumo médio/sem</th>
+    <th>Projeção</th>
+    <th>Status</th>
+  </tr>`;
+
+  const tbody = rows.map(r => `<tr>
+    <td class="item-name">${r.name}</td>
+    <td>${spark(r.values)}</td>
+    <td class="mono c-muted" style="font-size:12px">${r.values.map(v=>v==null?'—':v.toLocaleString('pt-BR')).join(' · ')}</td>
+    <td class="mono">${r.s.avg ? Math.round(r.s.avg).toLocaleString('pt-BR') : '—'}</td>
+    <td>${gauge(r.s, r.status)}</td>
+    <td><span class="badge ${r.status}">${STATUS_LABEL[r.status]}</span></td>
+  </tr>`).join('');
+
+  // inputs do form de contagem
+  const visibleItems = Object.keys(data.items).filter(n => !isAllZero(data.items[n]));
+  const inputFields = visibleItems.map(name => `
+    <div>
+      <label>${name}</label>
+      <input type="number" inputmode="numeric" class="week-input"
+             data-item="${name.replace(/"/g,'&quot;')}" placeholder="qtd" min="0">
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="sector-head">
+      <h2><span class="dot ${def.dotClass}"></span>${def.label}</h2>
+      <button class="addbtn" onclick="toggleForm('${key}')">+ Adicionar contagem semanal</button>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:10px;">
+      <table>
+        <thead>${thead}</thead>
+        <tbody>${tbody}</tbody>
+      </table>
+    </div>
+
+    <div class="addform" id="form-${key}">
+      <h4>Nova contagem — ${def.label}</h4>
+      <div class="daterow">
+        <label>Data da contagem:</label>
+        <input type="text" id="date-${key}" placeholder="ex: 17/07" style="width:110px">
+      </div>
+      <div class="grid-inputs">${inputFields}</div>
+      <div class="newitem-row">
+        <div>
+          <label>Novo insumo (opcional)</label>
+          <input type="text" id="newname-${key}" placeholder="nome do insumo" style="width:220px">
+        </div>
+        <div>
+          <label>Qtd</label>
+          <input type="number" id="newqty-${key}" placeholder="qtd" style="width:100px" min="0">
+        </div>
+      </div>
+      <div class="formbtns">
+        <button class="save-btn" onclick="submitWeek('${key}')">Salvar semana</button>
+        <button class="cancel-btn" onclick="toggleForm('${key}')">Cancelar</button>
+      </div>
+    </div>`;
+}
+
+function toggleForm(key) {
+  document.getElementById('form-' + key).classList.toggle('open');
+}
+
+function submitWeek(key) {
+  const data    = DATA[key];
+  const dateVal = document.getElementById('date-' + key).value.trim()
+                  || ('semana ' + (data.dates.length + 1));
+
+  document.querySelectorAll('#form-' + key + ' .week-input').forEach(inp => {
+    const item = inp.dataset.item;
+    const raw  = inp.value.trim();
+    const val  = raw === '' ? null : Number(raw);
+    if (!data.items[item]) data.items[item] = [];
+    data.items[item].push(isNaN(val) ? null : val);
+  });
+
+  Object.keys(data.items).forEach(name => {
+    while (data.items[name].length < data.dates.length + 1)
+      data.items[name].push(null);
+  });
+
+  const newName = document.getElementById('newname-' + key).value.trim();
+  const newQty  = document.getElementById('newqty-'  + key).value.trim();
+  if (newName) {
+    const arr = new Array(data.dates.length).fill(null);
+    arr.push(newQty === '' ? null : Number(newQty));
+    data.items[newName] = arr;
+  }
+
+  data.dates.push(dateVal);
+  saveEstoque(key);  // async, não bloqueia UI
+  renderSector(key);
+  renderAlerts();
+  populatePedidosSelect();
+  document.getElementById('form-' + key).classList.remove('open');
+}
+
+/* ─────────────────────────────────────────────
+   RENDER ALERTAS
+───────────────────────────────────────────── */
+function renderAlerts() {
+  let counts = { out:0, critical:0, warning:0, ordered:0, stable:0 };
+  let urgent = [];
+
+  Object.keys(SECTORS).forEach(key => {
+    Object.keys(DATA[key].items).forEach(name => {
+      const values = DATA[key].items[name];
+      if (isAllZero(values)) return;
+      const s   = computeStats(values);
+      const st  = resolveStatus(name, s);
+      if (counts[st] !== undefined) counts[st]++;
+      if (['out','critical','warning'].includes(st))
+        urgent.push({ name, sector:SECTORS[key].label, st, weeks:s.weeks });
+    });
+  });
+
+  urgent.sort((a,b) => {
+    const r = STATUS_RANK[a.st] - STATUS_RANK[b.st];
+    return r !== 0 ? r : (a.weeks??-1) - (b.weeks??-1);
+  });
+
+  document.getElementById('alertbar').innerHTML = `
+    <div class="alertcard out">     <div class="n">${counts.out}</div>     <div class="l">Esgotados</div></div>
+    <div class="alertcard critical"><div class="n">${counts.critical}</div><div class="l">Críticos (&lt; 2 sem)</div></div>
+    <div class="alertcard warning"> <div class="n">${counts.warning}</div> <div class="l">Atenção (2–3 sem)</div></div>
+    <div class="alertcard ordered"> <div class="n">${counts.ordered}</div> <div class="l">Solicitados</div></div>
+    <div class="alertcard stable">  <div class="n">${counts.stable}</div>  <div class="l">Estoque OK</div></div>`;
+
+  const list = document.getElementById('urgentlist');
+  list.innerHTML = '<h3>Itens que precisam de atenção</h3>' + (
+    urgent.length === 0
+      ? '<div class="none-urgent">Nenhum insumo abaixo de 3 semanas de estoque.</div>'
+      : urgent.map(u => `
+          <div class="urgent-row">
+            <span class="tag ${u.st}">${STATUS_LABEL[u.st]}</span>
+            <span class="sector-pill">${u.sector}</span>
+            <strong>${u.name}</strong>
+            <span class="c-muted mono" style="font-size:12px">${u.weeks==null?'':'· '+u.weeks.toFixed(1)+' semanas restantes'}</span>
+          </div>`).join('')
+  );
+}
+
+/* ─────────────────────────────────────────────
+   PEDIDOS
+───────────────────────────────────────────── */
+function getPedidos()   { try { return JSON.parse(localStorage.getItem('livo_v4_pedidos')||'[]'); } catch(e){return[];} }
+function savePedidos(p) { localStorage.setItem('livo_v4_pedidos', JSON.stringify(p)); }
+
+function populatePedidosSelect() {
+  const sel = document.getElementById('sel-insumo');
+  if (!sel) return;
+  const cur = sel.value;
+  const items = [];
+  Object.keys(SECTORS).forEach(key => {
+    Object.keys(DATA[key].items).forEach(name => {
+      if (!isAllZero(DATA[key].items[name])) items.push({ name, label:SECTORS[key].label });
+    });
+  });
+  sel.innerHTML = '<option value="">Selecione o insumo...</option>' +
+    items.map(i => `<option value="${i.name}"${i.name===cur?' selected':''}>${i.name} (${i.label})</option>`).join('');
+}
+
+function formatDate(val) {
+  if (!val) return '—';
+  // Se já está no formato DD/MM/AAAA ou DD/MM/AA, retorna como está
+  if (/^\d{2}\/\d{2}\/\d{2,4}$/.test(String(val))) return String(val);
+  // Tenta parsear qualquer formato de data (vindo do Sheets como objeto Date serializado)
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return String(val);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const aa = String(d.getFullYear()).slice(-2);
+  return `${dd}/${mm}/${aa}`;
+}
+
+let FILTRO_PEDIDOS = 'todos';
+
+function setFiltro(valor) {
+  FILTRO_PEDIDOS = valor;
+  document.getElementById('filtro-todos').style.borderColor     = valor === 'todos'     ? 'var(--blue-lt)' : 'var(--line)';
+  document.getElementById('filtro-pendentes').style.borderColor = valor === 'pendentes' ? 'var(--amber)'   : 'var(--line)';
+  document.getElementById('filtro-todos').style.color           = valor === 'todos'     ? 'var(--text)'    : 'var(--muted)';
+  document.getElementById('filtro-pendentes').style.color       = valor === 'pendentes' ? 'var(--amber)'   : 'var(--muted)';
+  renderPedidosTable();
+}
+
+async function renderPedidosTable() {
+  await refreshPedidosCache();
+  const pedidos = FILTRO_PEDIDOS === 'pendentes'
+    ? PEDIDOS_CACHE.filter(p => p.status === 'Pendente')
+    : PEDIDOS_CACHE;
+  const tbody = document.getElementById('pedidos-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = pedidos.length === 0
+    ? '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--muted)">' +
+      (FILTRO_PEDIDOS === 'pendentes' ? 'Nenhum pedido pendente.' : 'Nenhum pedido registrado ainda.') +
+      '</td></tr>'
+    : pedidos.map((p) => {
+        const realIdx = PEDIDOS_CACHE.indexOf(p);
+        return `<tr>
+          <td class="mono c-muted" style="font-size:12px">${formatDate(p.data)}</td>
+          <td class="item-name">${p.insumo}</td>
+          <td class="mono">${Number(p.qtd).toLocaleString('pt-BR')}</td>
+          <td style="font-weight:500">${formatDate(p.previsao)}</td>
+          <td class="status-${p.status}">${p.status}</td>
+          <td>
+            ${p.status==='Pendente'?`<button class="btn-recebido" onclick="marcarRecebido(${realIdx})">Recebido</button>`:''}
+            <button class="btn-excluir" onclick="excluirPedido(${realIdx})">Excluir</button>
+          </td>
+        </tr>`;
+      }).join('');
+  // atualiza setor/alertas pois o cache mudou
+  Object.keys(SECTORS).forEach(k => renderSector(k));
+  renderAlerts();
+}
+
+async function addPedido() {
+  const insumo  = document.getElementById('sel-insumo').value;
+  const qtd     = parseInt(document.getElementById('inp-qtd').value);
+  const previsao= document.getElementById('inp-previsao').value;
+  const msg     = document.getElementById('pedido-msg');
+  if (!insumo || !qtd || !previsao) {
+    msg.className='pedido-msg err'; msg.textContent='Preencha todos os campos.'; return;
+  }
+  const btn = document.querySelector('.btn-registrar');
+  btn.disabled = true; btn.textContent = 'Salvando...';
+
+  const prevFmt = new Date(previsao+'T12:00:00').toLocaleDateString('pt-BR');
+  const novo = { insumo, qtd, previsao:prevFmt, data:new Date().toLocaleDateString('pt-BR'), status:'Pendente' };
+  await persistSavePedido(novo);
+
+  btn.disabled = false; btn.textContent = '+ Registrar';
+  document.getElementById('sel-insumo').value='';
+  document.getElementById('inp-qtd').value='';
+  document.getElementById('inp-previsao').value='';
+  msg.className='pedido-msg ok';
+  msg.textContent='✓ Pedido de '+insumo+' registrado.';
+  setTimeout(()=>{ msg.textContent=''; },3000);
+  await renderPedidosTable();
+}
+
+async function marcarRecebido(i) {
+  const p = [...PEDIDOS_CACHE];
+  p[i] = { ...p[i], status:'Recebido' };
+  await persistUpdatePedido(i, p[i]);
+  await renderPedidosTable();
+}
+
+async function excluirPedido(i) {
+  if (!confirm('Excluir pedido de '+PEDIDOS_CACHE[i].insumo+'?')) return;
+  await persistDeletePedido(i);
+  await renderPedidosTable();
+}
+
+/* ─────────────────────────────────────────────
+   INIT — carrega dados e renderiza
+───────────────────────────────────────────── */
+async function init() {
+  // Mostra indicador de carregamento
+  document.getElementById('alertbar').innerHTML =
+    '<div style="color:var(--muted);font-size:13px;padding:8px 0">Carregando dados...</div>';
+
+  // Carrega estoque dos dois setores em paralelo
+  const [varejo, ecommerce] = await Promise.all([
+    loadEstoque('varejo'),
+    loadEstoque('ecommerce')
+  ]);
+  DATA.varejo    = varejo;
+  DATA.ecommerce = ecommerce;
+
+  // Carrega pedidos e inicializa cache
+  await refreshPedidosCache();
+
+  // Renderiza tudo
+  Object.keys(SECTORS).forEach(key => renderSector(key));
+  renderAlerts();
+  populatePedidosSelect();
+  renderPedidosTable();
+
+  // Inicializa navegação — mostra só estoque
+  switchPage('estoque');
+
+  // Mostra modo de operação no rodapé
+  const footer = document.querySelector('footer');
+  if (USE_API) {
+    footer.innerHTML += '<br><span style="color:var(--green-t)">● Conectado ao Google Sheets</span>';
+  } else {
+    footer.innerHTML += '<br><span style="color:var(--amber)">● Modo local (configure API_URL para sincronizar entre dispositivos)</span>';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
